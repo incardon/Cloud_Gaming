@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  steam-gaming:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: steam-gaming:latest
+    container_name: steam-gaming
+
+    # GPU access
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=graphics,compute
+      - DISPLAY=:99
+
+    # Port mappings
+    ports:
+      - "5900:5900"    # VNC
+      - "8554:8554"    # RTSP stream
+
+    # Volume mounts
+    volumes:
+      - steam-data:/home/steam
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /dev/shm:/dev/shm
+
+    # Device access
+    devices:
+      - /dev/dri:/dev/dri:rw      # GPU rendering
+      - /dev/nvidia0:/dev/nvidia0  # NVIDIA GPU
+      - /dev/nvidiactl:/dev/nvidiactl
+      - /dev/nvidia-uvm:/dev/nvidia-uvm
+
+    # Resource limits
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    # IPC for X11
+    ipc: host
+
+    # Keep running
+    stdin_open: true
+    tty: true
+
+    restart: unless-stopped
+
+volumes:
+  steam-data:
+    driver: local

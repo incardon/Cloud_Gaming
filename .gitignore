@@ -1,0 +1,24 @@
+# Docker volumes and data
+steam-data/
+*.tar.gz
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local overrides
+docker-compose.override.yml
+.env
+
+# Claude Code local state
+.claude/

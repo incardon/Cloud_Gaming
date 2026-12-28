@@ -1,0 +1,40 @@
+services:
+  steam:
+    image: lscr.io/linuxserver/steam:latest
+    container_name: steam-gaming
+    # Steam and Proton sandbox every game with bubblewrap, which needs user namespaces
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      # Stream: H.264 on the GPU (NVENC), 1080p60. Can be changed live in the web sidebar.
+      - SELKIES_ENCODER=h264enc,h265enc
+      - SELKIES_FRAMERATE=60
+      - SELKIES_RATE_CONTROL_MODE=cbr,crf
+      - SELKIES_VIDEO_BITRATE=${BITRATE_KBPS:-12000}
+      - SELKIES_VIDEO_STREAMING_MODE=true
+      - SELKIES_MANUAL_WIDTH=${WIDTH:-1920}
+      - SELKIES_MANUAL_HEIGHT=${HEIGHT:-1080}
+    volumes:
+      - steam-data:/config
+      # 32-bit NVIDIA libraries, prepared by deploy.sh
+      - ./nvidia32:/opt/nvidia32:ro
+      - ./init:/custom-cont-init.d:ro
+    # Loopback only: the web desktop has no login and gives a root shell.
+    # Reach it through the SSH tunnel (./connect.sh).
+    ports:
+      - "127.0.0.1:8080:3000"
+    runtime: nvidia
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/nvidia-modeset:/dev/nvidia-modeset
+    shm_size: "2gb"
+    restart: unless-stopped
+
+volumes:
+  steam-data:
